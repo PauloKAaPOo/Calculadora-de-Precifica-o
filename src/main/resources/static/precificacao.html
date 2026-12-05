@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Precificação</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo">
+    <a href="index.html">← Início</a>
+    <h1>Calculadora de precificação</h1>
+</header>
+
+<main class="conteudo">
+    <div class="duas-colunas">
+
+        <!-- ============ ESQUERDA: FORMULÁRIO ============ -->
+        <div>
+            <form id="form-preco" class="cartao" novalidate>
+                <h2>Dados do produto ou serviço</h2>
+
+                <div id="caixa-erros" class="caixa-erro oculto" role="alert"></div>
+
+                <div class="campo">
+                    <label for="nomeProduto">Nome do produto ou serviço</label>
+                    <input type="text" id="nomeProduto" maxlength="120" placeholder="Ex.: Camiseta personalizada">
+                </div>
+
+                <div class="campo">
+                    <label for="custoDireto">Custo direto (R$)
+                        <span class="dica">Quanto custa produzir ou comprar UMA unidade.</span>
+                    </label>
+                    <input type="number" id="custoDireto" min="0" step="0.01" placeholder="0,00">
+                </div>
+
+                <div class="campo">
+                    <span class="rotulo">Despesas variáveis (por venda)
+                        <span class="dica">Frete e embalagem em R$; comissão e taxa do cartão em % do preço.</span>
+                    </span>
+                    <div id="lista-despesas"></div>
+                    <button type="button" id="btn-add-despesa" class="btn-pequeno">+ Adicionar despesa</button>
+                </div>
+
+                <div class="campo">
+                    <label for="impostosPercentual">Impostos sobre a venda (%)
+                        <span class="dica">Use 0 se não houver.</span>
+                    </label>
+                    <input type="number" id="impostosPercentual" min="0" max="99.99" step="0.01" placeholder="0">
+                </div>
+
+                <div class="campo">
+                    <span class="rotulo">Despesas fixas (aluguel, salários, internet...)</span>
+                    <div class="grupo-radio">
+                        <label><input type="radio" name="modoDespesaFixa" value="NENHUMA" checked> Não considerar</label>
+                        <label><input type="radio" name="modoDespesaFixa" value="RATEIO"> Ratear pelas vendas do mês</label>
+                        <label><input type="radio" name="modoDespesaFixa" value="PERCENTUAL"> Como % do faturamento</label>
+                    </div>
+
+                    <div id="campos-rateio" class="subcampos oculto">
+                        <div class="campo">
+                            <label for="despesasFixasMensais">Total de despesas fixas no mês (R$)</label>
+                            <input type="number" id="despesasFixasMensais" min="0" step="0.01" placeholder="0,00">
+                        </div>
+                        <div class="campo">
+                            <label for="quantidadeVendasMes">Vendas esperadas no mês (unidades)</label>
+                            <input type="number" id="quantidadeVendasMes" min="1" step="1" placeholder="Ex.: 300">
+                        </div>
+                    </div>
+
+                    <div id="campos-percentual" class="subcampos oculto">
+                        <div class="campo">
+                            <label for="despesasFixasPercentual">Despesas fixas (% do faturamento)</label>
+                            <input type="number" id="despesasFixasPercentual" min="0" max="99.99" step="0.01" placeholder="Ex.: 10">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="margemLucroPercentual">Margem de lucro desejada (% sobre o preço de venda)</label>
+                    <input type="number" id="margemLucroPercentual" min="0" max="99.99" step="0.5" placeholder="Ex.: 20">
+                </div>
+
+                <div class="botoes">
+                    <button type="submit" id="btn-calcular" class="btn-primario">Calcular preço</button>
+                    <button type="button" id="btn-exemplo">Exemplo do enunciado</button>
+                    <button type="button" id="btn-exemplo-completo">Exemplo completo</button>
+                    <button type="button" id="btn-limpar">Limpar</button>
+                </div>
+            </form>
+
+            <section class="cartao caixa-info">
+                <h2>Como o preço é calculado</h2>
+                <code class="formula">Preço = Custos em R$ ÷ (1 − soma dos % ÷ 100)</code>
+                <p><strong>Custos em R$:</strong> custo direto + despesas variáveis em R$ + despesas fixas rateadas.</p>
+                <p><strong>Soma dos %:</strong> impostos + despesas variáveis em % + despesas fixas em % + margem.</p>
+                <p><strong>Margem ≠ markup.</strong> Margem é o lucro como % do <em>preço de venda</em>.
+                    Markup é um acréscimo sobre o <em>custo</em>. Somar 20% ao custo não gera 20% de margem,
+                    porque impostos e comissões são cobrados sobre o preço.</p>
+                <p><em>Protótipo educacional: os resultados não são orientação contábil ou tributária.</em></p>
+            </section>
+        </div>
+
+        <!-- ============ DIREITA: RESULTADO ============ -->
+        <div>
+            <section class="cartao">
+                <div id="vazio" class="estado-vazio">
+                    Preencha os dados e clique em <strong>Calcular preço</strong>.
+                </div>
+
+                <div id="resultado" class="oculto">
+                    <span class="rotulo" id="res-nome"></span>
+                    <p class="preco-destaque" id="res-preco"></p>
+                    <span class="dica">Preço de venda sugerido por unidade</span>
+
+                    <div class="indicadores">
+                        <div class="indicador">
+                            <div class="titulo">Lucro por unidade</div>
+                            <div class="valor" id="res-lucro"></div>
+                            <div class="extra" id="res-lucro-pct"></div>
+                        </div>
+                        <div class="indicador">
+                            <div class="titulo">Margem de contribuição</div>
+                            <div class="valor" id="res-mc"></div>
+                            <div class="extra" id="res-mc-pct"></div>
+                        </div>
+                        <div class="indicador">
+                            <div class="titulo">Markup equivalente</div>
+                            <div class="valor" id="res-markup"></div>
+                            <div class="extra">preço ÷ custo direto</div>
+                        </div>
+                    </div>
+
+                    <h3>Composição do preço</h3>
+                    <div class="barra-composicao" id="barra"></div>
+                    <div class="tabela-rolavel">
+                        <table>
+                            <thead><tr><th>Componente</th><th class="num">R$</th><th class="num">% do preço</th></tr></thead>
+                            <tbody id="tabela-componentes"></tbody>
+                        </table>
+                    </div>
+
+                    <h3>Margem × markup</h3>
+                    <p id="texto-markup"></p>
+
+                    <h3>Como chegamos ao resultado</h3>
+                    <ul class="memoria" id="memoria"></ul>
+
+                    <div class="botoes">
+                        <button type="button" id="btn-salvar-cenario">Salvar cenário para comparar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cartao oculto" id="secao-cenarios">
+                <h2>Comparação de cenários</h2>
+                <p class="dica">Altere custos, taxas ou margem, calcule de novo e salve outro cenário.</p>
+                <div class="tabela-rolavel">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Cenário</th>
+                            <th class="num">Custo</th>
+                            <th class="num">Margem</th>
+                            <th class="num">Preço</th>
+                            <th class="num">Lucro/un.</th>
+                            <th class="num">MC %</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="tabela-cenarios"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer class="rodape">
+    Protótipo acadêmico com dados fictícios. Os resultados não são orientação contábil ou tributária.
+</footer>
+
+<script src="js/comum.js"></script>
+<script src="js/precificacao.js"></script>
+</body>
+</html>

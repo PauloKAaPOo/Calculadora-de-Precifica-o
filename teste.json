@@ -1,0 +1,10 @@
+{
+  "nomeProduto": "Produto exemplo",
+  "custoDireto": 50,
+  "despesasVariaveis": [
+    { "nome": "Despesas variáveis", "tipo": "VALOR", "valor": 8 }
+  ],
+  "impostosPercentual": 12,
+  "modoDespesaFixa": "NENHUMA",
+  "margemLucroPercentual": 20
+}

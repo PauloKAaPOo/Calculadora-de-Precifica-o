@@ -1,0 +1,171 @@
+/* ===== Estilo compartilhado pelas ferramentas ===== */
+:root {
+    --cor-fundo: #f4f6fb;
+    --cor-cartao: #ffffff;
+    --cor-texto: #1f2937;
+    --cor-suave: #6b7280;
+    --cor-borda: #e5e7eb;
+    --cor-primaria: #2563eb;
+    --cor-primaria-escura: #1d4ed8;
+    --cor-erro: #b91c1c;
+    --cor-erro-fundo: #fef2f2;
+    --raio: 12px;
+
+    /* cores das categorias do preço */
+    --cat-custo: #64748b;
+    --cat-despesa-variavel: #f59e0b;
+    --cat-imposto: #ef4444;
+    --cat-despesa-fixa: #8b5cf6;
+    --cat-lucro: #16a34a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.5;
+}
+
+/* ---------- topo e área principal ---------- */
+.topo {
+    background: var(--cor-cartao);
+    border-bottom: 1px solid var(--cor-borda);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.topo a { color: var(--cor-primaria); text-decoration: none; font-weight: 500; }
+.topo h1 { font-size: 1.15rem; margin: 0; }
+
+.conteudo { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+.cartao {
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.cartao h2 { font-size: 1.05rem; margin: 0 0 12px; }
+.cartao h3 { font-size: .95rem; margin: 18px 0 8px; }
+
+/* formulário à esquerda, resultado à direita (empilha no celular) */
+.duas-colunas {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 860px) {
+    .duas-colunas { grid-template-columns: 1fr; }
+}
+
+/* ---------- formulário ---------- */
+.campo { margin-bottom: 14px; }
+.campo label, .rotulo { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+.dica { display: block; color: var(--cor-suave); font-size: .8rem; font-weight: 400; }
+
+input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+}
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: -1px;
+}
+
+.grupo-radio { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.grupo-radio label { font-weight: 400; display: flex; gap: 8px; align-items: center; }
+
+.subcampos { border-left: 3px solid var(--cor-borda); padding-left: 12px; margin-top: 8px; }
+.oculto { display: none !important; }
+
+/* cada linha de despesa variável: nome | R$/% | valor | remover */
+.linha-despesa {
+    display: grid;
+    grid-template-columns: 1fr 64px 96px 34px;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+/* ---------- botões ---------- */
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+button, .botao {
+    font: inherit;
+    border-radius: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--cor-borda);
+    background: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--cor-texto);
+}
+button:hover, .botao:hover { background: #f9fafb; }
+.btn-primario { background: var(--cor-primaria); color: #fff; border-color: var(--cor-primaria); font-weight: 600; }
+.btn-primario:hover { background: var(--cor-primaria-escura); }
+.btn-pequeno { padding: 5px 10px; font-size: .85rem; }
+.btn-remover { padding: 0; color: var(--cor-erro); font-size: 1.2rem; line-height: 1; }
+button:disabled { opacity: .6; cursor: wait; }
+
+/* ---------- mensagens ---------- */
+.caixa-erro {
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+.caixa-erro ul { margin: 4px 0 0; padding-left: 18px; }
+.caixa-info { background: #eff6ff; border-color: #bfdbfe; font-size: .88rem; }
+.caixa-info p { margin: 6px 0; }
+.formula {
+    display: block;
+    font-family: ui-monospace, Consolas, monospace;
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+}
+.estado-vazio { color: var(--cor-suave); text-align: center; padding: 40px 10px; }
+
+/* ---------- resultado ---------- */
+.preco-destaque { font-size: 2.4rem; font-weight: 700; color: var(--cor-primaria); margin: 0; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+.indicador { border: 1px solid var(--cor-borda); border-radius: 10px; padding: 12px; }
+.indicador .titulo { font-size: .8rem; color: var(--cor-suave); }
+.indicador .valor { font-size: 1.25rem; font-weight: 700; }
+.indicador .extra { font-size: .85rem; color: var(--cor-suave); }
+
+.barra-composicao { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin: 8px 0 12px; }
+.barra-composicao div { height: 100%; }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--cor-borda); }
+th { color: var(--cor-suave); font-weight: 600; font-size: .8rem; text-transform: uppercase; }
+.num { text-align: right; white-space: nowrap; }
+.tabela-rolavel { overflow-x: auto; }
+
+.bolinha { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.cat-CUSTO { background: var(--cat-custo); }
+.cat-DESPESA_VARIAVEL { background: var(--cat-despesa-variavel); }
+.cat-IMPOSTO { background: var(--cat-imposto); }
+.cat-DESPESA_FIXA { background: var(--cat-despesa-fixa); }
+.cat-LUCRO { background: var(--cat-lucro); }
+
+.memoria li { margin-bottom: 6px; }
+
+/* ---------- página inicial ---------- */
+.grade-ferramentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.card-ferramenta { display: flex; flex-direction: column; }
+.card-ferramenta p { flex: 1; color: var(--cor-suave); }
+
+.rodape { color: var(--cor-suave); font-size: .8rem; text-align: center; padding: 20px; }
